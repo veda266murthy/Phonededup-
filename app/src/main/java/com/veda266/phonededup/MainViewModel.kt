@@ -34,8 +34,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         _uiState.update { it.copy(isLoading = true, normalizedNumber = normalized, lookupResult = null, message = null) }
         viewModelScope.launch {
-            val result = repository.lookup(normalized)
-            _uiState.update { it.copy(isLoading = false, lookupResult = result) }
+            try {
+                val result = repository.lookup(normalized)
+                _uiState.update { it.copy(isLoading = false, lookupResult = result) }
+            } catch (error: Exception) {
+                _uiState.update { it.copy(isLoading = false, message = "Could not check the number.") }
+            }
         }
     }
 
@@ -47,8 +51,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         _uiState.update { it.copy(isLoading = true, normalizedNumber = normalized, message = null) }
         viewModelScope.launch {
-            val result = repository.report(normalized, reason)
-            _uiState.update { it.copy(isLoading = false, lookupResult = result, message = "Report submitted.") }
+            try {
+                val result = repository.report(normalized, reason)
+                _uiState.update { it.copy(isLoading = false, lookupResult = result, message = "Report submitted.") }
+            } catch (error: Exception) {
+                _uiState.update { it.copy(isLoading = false, message = "Could not submit the report.") }
+            }
         }
     }
 
